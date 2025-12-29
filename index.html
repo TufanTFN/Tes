@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MD OFFICE PRO | ENTERPRISE</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #4f46e5; --slate: #0f172a; --success: #10b981; --danger: #ef4444; --glass: rgba(255, 255, 255, 0.95); }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f1f5f9; margin: 0; color: var(--slate); }
+        .auth-card { background: var(--glass); padding: 40px; border-radius: 24px; box-shadow: 0 20px 25px rgba(0,0,0,0.1); width: 100%; max-width: 420px; border: 1px solid white; margin: auto; }
+        .input-group { margin-bottom: 12px; }
+        label { display: block; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 4px; }
+        input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0; font-size: 14px; box-sizing: border-box; }
+        .pass-wrapper { position: relative; display: flex; align-items: center; }
+        .toggle-pass { position: absolute; right: 15px; cursor: pointer; color: #94a3b8; }
+        button { width: 100%; padding: 12px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; transition: 0.3s; font-size: 13px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .hidden { display: none !important; }
+        .card { background: white; border-radius: 20px; padding: 25px; border: 1px solid #e2e8f0; margin-bottom: 20px; position: relative; }
+        .top-nav { background: white; padding: 15px 30px; display: flex; justify-content: space-between; border-bottom: 1px solid #e2e8f0; align-items: center; }
+        .search-bar { padding: 12px 20px; border-radius: 30px; border: 1px solid #ddd; width: 100%; margin-bottom: 20px; }
+        .status-badge { font-size: 10px; padding: 4px 10px; border-radius: 20px; font-weight: 800; float: right; text-transform: uppercase; }
+        .action-row { display: flex; gap: 8px; margin-top: 12px; }
+        .mini-btn { padding: 8px; font-size: 11px; width: auto; flex: 1; }
+    </style>
+</head>
+<body>
+
+    <div id="authBox" style="display:flex; min-height:100vh; padding:20px;">
+        <div class="auth-card" id="loginUI">
+            <h2 align="center">MD Portal</h2>
+            <div class="input-group"><label>Email</label><input type="email" id="logEmail"></div>
+            <div class="input-group"><label>Password</label>
+                <div class="pass-wrapper"><input type="password" id="logPass"><i class="fa-solid fa-eye toggle-pass" onclick="togglePass('logPass', this)"></i></div>
+            </div>
+            <p align="right" style="font-size:11px; color:var(--primary); cursor:pointer; font-weight:700;" onclick="showRec(true)">Recover Password</p>
+            <div id="recoveryUI" class="hidden" style="background:#f0f9ff; padding:15px; border-radius:15px; border:1px solid #bae6fd; margin-bottom:15px;">
+                <input type="text" id="recAns1" placeholder="Favorite City?" style="margin-bottom:8px;">
+                <input type="text" id="recAns2" placeholder="First School?">
+                <button onclick="autoRecover()" style="background:var(--slate); color:white; margin-top:10px;">Get Password</button>
+                <p id="recRes" align="center" style="font-size:12px; font-weight:bold;"></p>
+            </div>
+            <button onclick="auth('login')" class="btn-primary">Login</button>
+            <p align="center" onclick="toggleAuth(true)" style="font-size:12px; margin-top:15px; cursor:pointer; font-weight:700;">Create MD Office</p>
+        </div>
+
+        <div class="auth-card hidden" id="signupUI">
+            <h2 align="center">New MD Office</h2>
+            <input type="email" id="regEmail" placeholder="Work Email" style="margin-bottom:10px;">
+            <input type="password" id="regPass" placeholder="Password" style="margin-bottom:10px;">
+            <input type="text" id="regAns1" placeholder="Security Q1: Favorite City?" style="margin-bottom:8px;">
+            <input type="text" id="regAns2" placeholder="Security Q2: First School?">
+            <button onclick="mdSignup()" class="btn-primary" style="background:var(--success); margin-top:15px;">Start Trial</button>
+            <p align="center" onclick="toggleAuth(false)" style="font-size:12px; margin-top:10px; cursor:pointer;">Back to Login</p>
+        </div>
+    </div>
+
+    <div id="appBox" class="hidden">
+        <nav class="top-nav">
+            <b style="color:var(--primary);">MD OFFICE PRO</b>
+            <button onclick="location.reload()" style="width:auto; padding:5px 15px; background:var(--slate); color:white;">Logout</button>
+        </nav>
+
+        <div style="max-width:900px; margin:20px auto; padding:20px;">
+            
+            <div id="devTab" class="card hidden">
+                <h3>Developer Factory</h3>
+                <button onclick="initSystem()" style="background:#8b5cf6; color:white; margin-bottom:15px;">Initialize 2AM Cleanup</button>
+                <input type="number" id="keyDays" placeholder="Days">
+                <button onclick="genKey()" style="background:#fbbf24; margin-top:10px;">Create Key</button>
+                <div id="keyDisplay" style="margin-top:10px; font-weight:800;"></div>
+            </div>
+
+            <div id="mdNav" class="hidden" style="display:flex; gap:10px; margin-bottom:20px;">
+                <button onclick="show('pipeTab')">Pipeline</button>
+                <button onclick="show('licTab')">License</button>
+            </div>
+
+            <div id="pipeTab" class="card hidden">
+                <h3>Recruitment Pipeline</h3>
+                <input type="text" id="searchInp" class="search-bar" placeholder="Search by name, phone, course..." onkeyup="filterPipeline()">
+                <div id="pipeBody"></div>
+            </div>
+
+            <div id="licTab" class="card hidden">
+                <h3 align="center">Subscription</h3>
+                <div style="display:flex; gap:5px; margin-bottom:20px;">
+                    <button onclick="buy('Weekly')" class="mini-btn">Weekly</button>
+                    <button onclick="buy('Monthly')" class="mini-btn">Monthly</button>
+                    <button onclick="buy('Annual')" class="mini-btn">Annual</button>
+                </div>
+                <input type="text" id="licKey" placeholder="PRO-XXXX Key">
+                <button onclick="activate()" style="margin-top:10px;">Activate</button>
+            </div>
+
+            <div id="entryTab" class="card hidden">
+                <h3 align="center">Applicant Entry</h3>
+                <div class="input-group"><label>Full Name</label><input type="text" id="apName"></div>
+                <div class="input-group"><label>Phone</label><input type="tel" id="apPhone"></div>
+                <div class="input-group"><label>Email</label><input type="email" id="apEmail"></div>
+                <div class="input-group"><label>Gender</label><select id="apGender"><option>Male</option><option>Female</option></select></div>
+                <div class="input-group"><label>Course</label><input type="text" id="apCourse"></div>
+                <div class="input-group"><label>Qualification</label>
+                    <select id="apQual">
+                        <option>SSCE</option><option>OND</option><option>NCE</option><option>HND</option>
+                        <option>B.Sc</option><option>B.A</option><option>B.Ed</option><option>B.Eng</option>
+                        <option>B.Tech</option><option>B.Pharm</option><option>LL.B</option><option>BL</option>
+                        <option>MBBS</option><option>DVM</option><option>PGD</option><option>M.Sc</option>
+                        <option>M.A</option><option>MBA</option><option>M.Ed</option><option>M.Phil</option><option>Ph.D</option>
+                    </select>
+                </div>
+                <div class="input-group"><label>Grade</label><select id="apGrade"><option>First Class</option><option>2.1</option><option>2.2</option><option>Third Class</option><option>Distinction</option><option>Pass</option></select></div>
+                <button onclick="submitApp()" style="background:var(--success); color:white;">Submit Registration</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = "https://script.google.com/macros/s/AKfycbx2yhaquQt04q1Yshe7EyKo3kOnjvbP9Rqp7n_vO4MMbykx2TsGvGFd0d4U-nPetkDG/exec"; 
+        let user = {}; let pipelineData = [];
+
+        function togglePass(id, icon) { const i = document.getElementById(id); i.type = i.type==='password'?'text':'password'; icon.classList.toggle('fa-eye-slash'); }
+        function toggleAuth(s) { document.getElementById('loginUI').classList.toggle('hidden', s); document.getElementById('signupUI').classList.toggle('hidden', !s); }
+        function showRec(v) { document.getElementById('recoveryUI').classList.toggle('hidden', !v); }
+
+        async function auth(action) {
+            const res = await fetch(API, {method:'POST', body:JSON.stringify({action, email:document.getElementById('logEmail').value, password:document.getElementById('logPass').value})});
+            const data = await res.json();
+            if(data.success) {
+                user = data; document.getElementById('authBox').classList.add('hidden'); document.getElementById('appBox').classList.remove('hidden');
+                if(user.role === 'DEV') show('devTab');
+                else if(user.isExpired) show('licTab');
+                else if(user.role === 'MD') { document.getElementById('mdNav').classList.remove('hidden'); show('pipeTab'); loadPipeline(); }
+                else show('entryTab');
+            } else alert("Denied");
+        }
+
+        async function loadPipeline() {
+            const res = await fetch(API); const d = await res.json();
+            pipelineData = d.filter(r => r[10] === user.email);
+            renderPipeline(pipelineData);
+        }
+
+        function renderPipeline(data) {
+            document.getElementById('pipeBody').innerHTML = data.map(r => {
+                let color = r[7] === 'Approved' ? 'var(--success)' : (r[7] === 'Declined' ? 'var(--danger)' : '#94a3b8');
+                return `
+                <div class="card" style="border-left:5px solid ${color}">
+                    <span class="status-badge" style="background:${color}; color:white;">${r[7]}</span>
+                    <b>${r[0]}</b> | ${r[4]}<br>
+                    <small>📞 ${r[1]} | 🎓 ${r[5]} (${r[6]})</small>
+                    <div class="action-row">
+                        <button class="mini-btn btn-primary" onclick="copyDetails('${r[0]}','${r[1]}','${r[4]}','${r[5]}')">Copy</button>
+                        <button class="mini-btn" style="background:var(--success); color:white;" onclick="upStat('${r[0]}','Approved')">Approve</button>
+                        <button class="mini-btn" style="background:var(--danger); color:white;" onclick="upStat('${r[0]}','Declined')">Decline</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        async function upStat(name, status) {
+            await fetch(API, {method:'POST', body:JSON.stringify({action:'update_status', applicantName:name, newStatus:status, mdEmail:user.email})});
+            loadPipeline();
+        }
+
+        function copyDetails(n, p, c, q) {
+            const txt = `Applicant: ${n}\nPhone: ${p}\nCourse: ${c}\nQual: ${q}`;
+            navigator.clipboard.writeText(txt); alert("Copied to clipboard!");
+        }
+
+        function filterPipeline() {
+            const v = document.getElementById('searchInp').value.toLowerCase();
+            renderPipeline(pipelineData.filter(r => r[0].toLowerCase().includes(v) || r[1].toString().includes(v) || r[4].toLowerCase().includes(v)));
+        }
+
+        async function submitApp() {
+            const p = { action:'submit_applicant', name:document.getElementById('apName').value, phone:document.getElementById('apPhone').value, email:document.getElementById('apEmail').value, gender:document.getElementById('apGender').value, course:document.getElementById('apCourse').value, qual:document.getElementById('apQual').value, grade:document.getElementById('apGrade').value, submittedBy:user.email, mdEmail:user.mdEmail };
+            await fetch(API, {method:'POST', body:JSON.stringify(p)}); alert("Submitted!"); location.reload();
+        }
+
+        async function initSystem() { const res = await fetch(API, {method:'POST', body:JSON.stringify({action:'init_system', email:user.email})}); alert(await res.text()); }
+        async function genKey() { const res = await fetch(API, {method:'POST', body:JSON.stringify({action:'generate_key', email:user.email, days:document.getElementById('keyDays').value})}); document.getElementById('keyDisplay').innerText = await res.text(); }
+        async function autoRecover() {
+            const res = await fetch(API, {method:'POST', body:JSON.stringify({action:'forgot_password', email:document.getElementById('logEmail').value, ans1:document.getElementById('recAns1').value, ans2:document.getElementById('recAns2').value})});
+            const d = await res.json(); document.getElementById('recRes').innerText = d.success ? "Pass: " + d.pass : "Wrong Answers";
+        }
+        function buy(p) { window.open(`https://wa.me/2347030151024?text=Order: ${p} for ${user.email}`); }
+        async function activate() { await fetch(API, {method:'POST', body:JSON.stringify({action:'redeem_key', email:user.email, key:document.getElementById('licKey').value})}); location.reload(); }
+        function show(id) { ['pipeTab','licTab','entryTab','devTab'].forEach(t => document.getElementById(t).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); }
+        async function mdSignup() { await fetch(API, {method:'POST', body:JSON.stringify({action:'md_signup', email:document.getElementById('regEmail').value, password:document.getElementById('regPass').value, ans1:document.getElementById('regAns1').value, ans2:document.getElementById('regAns2').value})}); toggleAuth(false); }
+    </script>
+</body>
+</html>
